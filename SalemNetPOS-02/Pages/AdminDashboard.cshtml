@@ -1,0 +1,197 @@
+@page
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة (Admin) - شبكة السالم نت</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <header class="bg-gradient-to-l from-slate-900 via-slate-800 to-indigo-950 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-2xl">🛡️</div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold">شبكة السالم نت — الإدارة العامة</h1>
+                    <p class="text-xs text-emerald-300">● متصل بقاعدة البيانات المركزية (تحديث حي كل 3 ثوانٍ)</p>
+                </div>
+            </div>
+            <button onclick=loadAdminData()
+                class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-bold text-xs shadow">
+                🔄 تحديث يدوي
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- البطاقات الإحصائية -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                <div><p class="text-xs font-bold text-slate-500">إجمالي نقاط البيع</p><h3 id="statTotalPos" class="text-2xl font-extrabold">0</h3></div>
+                <div class="text-2xl">🏪</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                <div><p class="text-xs font-bold text-slate-500">النقاط النشطة</p><h3 id="statActivePos" class="text-2xl font-extrabold text-emerald-600">0</h3></div>
+                <div class="text-2xl">✅</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                <div><p class="text-xs font-bold text-slate-500">إجمالي المبيعات</p><h3 id="statTotalRevenue" class="text-2xl font-extrabold text-blue-700">0 ريال</h3></div>
+                <div class="text-2xl">💰</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+                <div><p class="text-xs font-bold text-slate-500">إجمالي الرصيد الموزع</p><h3 id="statTotalMb" class="text-2xl font-extrabold text-purple-700">0 ميجا</h3></div>
+                <div class="text-2xl">📡</div>
+            </div>
+        </section>
+
+        <!-- جدول نقاط البيع -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h2 class="text-lg font-extrabold text-slate-800">🏪 نقاط البيع المسجلة والتحكم بها</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead class="bg-gray-100 text-gray-700 text-xs uppercase font-bold">
+                        <tr>
+                            <th class="py-3.5 px-4 text-right">معرف النقطة</th>
+                            <th class="py-3.5 px-4 text-right">اسم النقطة</th>
+                            <th class="py-3.5 px-4 text-right">اسم المستخدم</th>
+                            <th class="py-3.5 px-4 text-right">كلمة المرور</th>
+                            <th class="py-3.5 px-4 text-center">الحالة</th>
+                            <th class="py-3.5 px-4 text-center">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="terminalsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- جدول سجل العمليات العام -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h2 class="text-lg font-extrabold text-slate-800">📋 سجل العمليات الكلي لجميع نقاط البيع</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+                            <th class="py-3.5 px-4 font-bold">#</th>
+                            <th class="py-3.5 px-4 font-bold">نقطة البيع</th>
+                            <th class="py-3.5 px-4 font-bold">نوع العملية</th>
+                            <th class="py-3.5 px-4 font-bold">الرقم التسلسلي</th>
+                            <th class="py-3.5 px-4 font-bold">المبلغ</th>
+                            <th class="py-3.5 px-4 font-bold">الرصيد المضاف</th>
+                            <th class="py-3.5 px-4 font-bold">التاريخ والوقت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allTransactionsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- قسم تقارير المبيعات والأرباح المتقدمة -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-6 mt-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-800">📊 تقارير الأرباح والمبيعات المتقدمة</h2>
+                    <p class="text-xs text-slate-500 mt-1">فلترة وعرض حركة المبيعات حسب النقطة والتواريخ</p>
+                </div>
+                <div class="flex flex-wrap gap-3 items-center">
+                    <select id="reportPosFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none">
+                        <option value="all">جميع نقاط البيع</option>
+                        <!-- يتم تعبئتها ديناميكياً من نقاط البيع المسجلة -->
+                    </select>
+                    <input type="date" id="reportDateFrom" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none">
+                    <input type="date" id="reportDateTo" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold outline-none">
+                    <button onclick="fetchReports()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">
+                        🔍 تطبيق الفلترة
+                    </button>
+                </div>
+            </div>
+
+            <!-- ملخص النتائج المفلترة -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <span class="block text-xs font-bold text-blue-600">إجمالي المبيعات بالفترة</span>
+                    <h3 id="repTotalRevenue" class="text-2xl font-extrabold text-blue-900 mt-1">0 ريال</h3>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                    <span class="block text-xs font-bold text-emerald-600">إجمالي العمليات المنجزة</span>
+                    <h3 id="repTotalCount" class="text-2xl font-extrabold text-emerald-900 mt-1">0 عمليات</h3>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                    <span class="block text-xs font-bold text-purple-600">حسابات جديدة / شحن</span>
+                    <h3 id="repBreakdown" class="text-lg font-extrabold text-purple-900 mt-1">0 / 0</h3>
+                </div>
+            </div>
+
+            <!-- جدول المبيعات حسب الأيام -->
+            <div class="overflow-x-auto">
+                <h3 class="text-sm font-bold text-slate-700 mb-3">ملخص المبيعات اليومية:</h3>
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+                            <th class="py-3 px-4 font-bold">التاريخ (اليوم)</th>
+                            <th class="py-3 px-4 font-bold">عدد العمليات</th>
+                            <th class="py-3 px-4 font-bold">إجمالي الإيرادات</th>
+                            <th class="py-3 px-4 font-bold">الرصيد الموزع</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailyReportsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- سجل الإيداعات البنكية والشحن التلقائي -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-6 mt-6">
+            <div class="flex flex-wrap justify-between items-center gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-800">🏦 الإيداعات البنكية والشحن التلقائي</h2>
+                    <p class="text-xs text-slate-500 mt-1">متابعة إشعارات البنك وربط رقم الهاتف أو الاشتراك بعمليات الشحن</p>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <select id="depositStatusFilter" onchange="loadBankDeposits()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        <option value="all">كل الحالات</option>
+                        <option value="Processed">تم الشحن</option>
+                        <option value="Pending">قيد المعالجة</option>
+                        <option value="Unmatched">غير مرتبط</option>
+                        <option value="Failed">فشل</option>
+                        <option value="Simulated">محاكاة</option>
+                    </select>
+                    <button onclick="loadBankDeposits()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs">🔄 تحديث</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 my-5">
+                <div class="bg-slate-50 rounded-xl p-3"><span class="text-xs text-slate-500">الإجمالي</span><b id="depTotal" class="block text-xl">0</b></div>
+                <div class="bg-emerald-50 rounded-xl p-3"><span class="text-xs text-emerald-600">تم الشحن</span><b id="depProcessed" class="block text-xl text-emerald-700">0</b></div>
+                <div class="bg-amber-50 rounded-xl p-3"><span class="text-xs text-amber-600">قيد المعالجة</span><b id="depPending" class="block text-xl text-amber-700">0</b></div>
+                <div class="bg-red-50 rounded-xl p-3"><span class="text-xs text-red-600">فشل</span><b id="depFailed" class="block text-xl text-red-700">0</b></div>
+                <div class="bg-blue-50 rounded-xl p-3"><span class="text-xs text-blue-600">المبالغ</span><b id="depAmount" class="block text-lg text-blue-700">0 ريال</b></div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead><tr class="bg-slate-50 text-slate-600 text-xs border-b">
+                        <th class="py-3 px-3">المرجع</th><th class="py-3 px-3">المبلغ</th><th class="py-3 px-3">الملاحظات</th>
+                        <th class="py-3 px-3">المطابقة</th><th class="py-3 px-3">الحالة</th><th class="py-3 px-3">التاريخ</th>
+                    </tr></thead>
+                    <tbody id="bankDepositsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+          <script src="~/js/admin-script.js?v=3"></script>
+</body>
+</html>

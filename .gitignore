@@ -1,0 +1,29 @@
+# Visual Studio and local IDE files
+.vs/
+*.user
+*.suo
+settings.VisualStudio.json
+.manus/
+
+# .NET build outputs
+**/bin/
+**/obj/
+
+# Local logs and runtime data
+*.log
+C:/ProgramData/SalemNetPOS/
+
+# Local generated/output folders
+artifacts/
+outputs/
+manus-slides/
+.nuget/
+
+# Local secrets and machine-specific configuration
+appsettings.*.local.json
+.env
+.env.*
+
+# OS files
+.DS_Store
+desktop.ini
